@@ -1,0 +1,12 @@
+{
+  "name": "safeher-platform",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run start:dev --prefix api\" \"npm run dev --prefix web\"",
+    "build": "npm run build --prefix api && npm run build --prefix web",
+    "test": "npm run test --prefix api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

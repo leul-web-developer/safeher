@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  MENTOR
+  ENTREPRENEUR
+  CASEWORKER
+  UNIVERSITY_ADMIN
+  MINISTRY_ADMIN
+  PARTNER
+}
+
+model User {
+  id              String             @id @default(uuid()) @db.Uuid
+  email           String             @unique @db.VarChar(254)
+  name            String             @db.VarChar(100)
+  passwordHash    String             @db.VarChar(100)
+  organization    String?            @db.VarChar(160)
+  role            UserRole           @default(STUDENT)
+  createdAt       DateTime           @default(now())
+  sessions        AuthSession[]
+  memberships     CommunityMember[]
+  opportunitySaves OpportunitySave[]
+  progress        AcademyProgress[]
+  ventures        Venture[]
+}
+
+model AuthSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Community {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String            @unique @db.VarChar(120)
+  description String            @db.VarChar(500)
+  category    String            @db.VarChar(60)
+  isDemo      Boolean           @default(true)
+  members     CommunityMember[]
+  createdAt   DateTime          @default(now())
+}
+
+model CommunityMember {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  communityId String    @db.Uuid
+  joinedAt    DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, communityId])
+}
+
+model Opportunity {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String             @unique @db.VarChar(180)
+  type        String             @db.VarChar(60)
+  provider    String             @db.VarChar(140)
+  description String             @db.VarChar(1000)
+  deadline    DateTime?
+  isDemo      Boolean            @default(true)
+  saves       OpportunitySave[]
+  createdAt   DateTime           @default(now())
+
+  @@index([type])
+}
+
+model OpportunitySave {
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String      @db.Uuid
+  opportunityId String      @db.Uuid
+  createdAt     DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+}
+
+model AcademyPath {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String             @unique @db.VarChar(160)
+  description String             @db.VarChar(700)
+  category    String             @db.VarChar(60)
+  isDemo      Boolean            @default(true)
+  progress    AcademyProgress[]
+}
+
+model AcademyProgress {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @db.Uuid
+  pathId    String     @db.Uuid
+  percent   Int        @default(0)
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  path      AcademyPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pathId])
+}
+
+model Venture {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  name        String   @db.VarChar(120)
+  description String   @db.VarChar(1500)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(254)
+  message   String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

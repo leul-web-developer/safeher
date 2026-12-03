@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf9f7">
+  <title>SafeHer | National Platform Architecture</title>
+  <style>
+    :root {
+      --ink: #261e33;
+      --muted: #5f5969;
+      --purple: #5b3288;
+      --purple-dark: #42225f;
+      --purple-pale: #f0e9f7;
+      --rose: #b84065;
+      --rose-pale: #fcf0f3;
+      --teal: #267466;
+      --teal-pale: #edf6f3;
+      --gold: #8b641e;
+      --gold-pale: #faf4e9;
+      --line: #e3dde8;
+      --paper: #fff;
+      --bg: #fbf9f7;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; }
+    a { color: var(--purple); }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #b39bd0; outline-offset: 3px; }
+    .shell { width: min(1320px, calc(100% - 44px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 21px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: var(--purple); color: white; font-size: 24px; }
+    .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 700; }
+    .brand-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .top-links { display: flex; flex-wrap: wrap; gap: 17px; }
+    .top-links a { color: var(--muted); font-size: 12px; text-decoration: none; }
+    .top-links a:hover { color: var(--purple); }
+    .hero { border-radius: 20px; background: linear-gradient(118deg, #42225f, #603587 65%, #824a82); padding: 37px clamp(23px, 5vw, 58px); color: white; }
+    .eyebrow { margin: 0 0 11px; color: #e2d3f0; font-size: 12px; font-weight: 750; letter-spacing: 1.6px; text-transform: uppercase; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+    h1 { max-width: 800px; margin: 0; font-size: clamp(31px, 4.7vw, 53px); font-weight: 500; letter-spacing: -1.6px; line-height: 1.08; }
+    .hero p:last-child { max-width: 770px; margin: 14px 0 0; color: #f1eaf5; font-size: 15px; line-height: 1.7; }
+    .hero .slogan { margin-top: 17px; color: white; font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-style: italic; }
+    .status { display: inline-flex; align-items: center; gap: 7px; margin-top: 19px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 8px 12px; color: #fff; font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #d8c090; }
+    .section { margin-top: 39px; }
+    .section-kicker { margin: 0 0 6px; color: var(--rose); font-size: 12px; font-weight: 750; letter-spacing: 1.35px; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(23px, 3vw, 31px); font-weight: 550; letter-spacing: -.5px; }
+    .section-intro { max-width: 830px; margin: 9px 0 19px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .diagram-frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 12px; box-shadow: 0 9px 30px rgba(48,34,62,.045); }
+    .architecture-map { display: block; width: 100%; min-width: 960px; height: auto; }
+    .map-label { fill: #51475e; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+    .map-label-small { fill: #5f5869; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; }
+    .map-title { fill: #261e33; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 700; }
+    .module-title { fill: #30273d; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 750; }
+    .module-letter { fill: #5b3288; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 800; }
+    .connector { fill: none; stroke: #8c6ba8; stroke-width: 2; stroke-dasharray: 6 6; }
+    .network { fill: none; stroke: #765394; stroke-width: 2; stroke-dasharray: 5 7; }
+    .node-title { fill: #3e3150; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 700; }
+    .map-chip { fill: #fff; stroke: #ded4e8; stroke-width: 1.5; }
+    .module-box { fill: #fff; stroke: #e6e1ea; stroke-width: 1.4; }
+    .small-caps { fill: #62546f; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+    .map-caption { display: flex; justify-content: space-between; gap: 18px; margin: 11px 3px 1px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .map-caption strong { color: var(--ink); }
+    .key-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+    .key-card, .panel, .module-detail { border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+    .key-card { padding: 14px; }
+    .key-card b { display: block; margin-bottom: 5px; font-size: 13px; }
+    .key-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .module-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 17px; }
+    .module-detail { overflow: clip; }
+    .module-detail summary { display: flex; align-items: center; gap: 11px; padding: 15px; cursor: pointer; list-style: none; }
+    .module-detail summary::-webkit-details-marker { display: none; }
+    .module-detail summary::after { margin-left: auto; color: var(--purple); content: "+"; font-size: 19px; font-weight: 400; }
+    .module-detail[open] summary::after { content: "−"; }
+    .module-index { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: var(--purple-pale); color: var(--purple); font-size: 13px; font-weight: 800; }
+    .module-detail:nth-child(even) .module-index { background: var(--rose-pale); color: var(--rose); }
+    .module-heading { font-size: 13px; font-weight: 750; line-height: 1.4; }
+    .module-body { border-top: 1px solid #f0edf1; padding: 5px 17px 15px 57px; }
+    .module-body p { margin: 7px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .module-body ul { display: grid; gap: 7px; margin: 8px 0 2px; padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
+    .panel { padding: 19px; }
+    .panel h3 { margin: 0; font-size: 16px; font-weight: 600; }
+    .panel > p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .component-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+    .component { border: 1px solid #eee9f1; border-radius: 9px; padding: 10px; }
+    .component strong { display: block; font-size: 12px; }
+    .component span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .layer-stack { display: grid; gap: 7px; margin-top: 13px; }
+    .layer { display: grid; grid-template-columns: 105px 1fr; gap: 9px; border-radius: 8px; background: #f7f3fa; padding: 9px 10px; font-size: 11px; line-height: 1.5; }
+    .layer b { color: var(--purple-dark); }
+    .table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 11px; background: white; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { min-width: 130px; border-bottom: 1px solid #eeeaf0; padding: 11px 12px; vertical-align: top; font-size: 11px; line-height: 1.6; }
+    th { background: #f4eff8; color: #49365e; font-size: 11px; font-weight: 750; }
+    tr:last-child td { border-bottom: 0; }
+    .callout { margin-top: 14px; border: 1px solid #e8cbd5; border-radius: 11px; background: #fff3f6; padding: 13px 15px; color: #553340; font-size: 12px; line-height: 1.65; }
+    .callout strong { color: #472634; }
+    .callout.neutral { border-color: #e3d8ed; background: #faf7fc; color: #594769; }
+    .sequence { display: grid; gap: 8px; margin-top: 13px; counter-reset: step; }
+    .sequence li { position: relative; list-style: none; border: 1px solid #e9e3ed; border-radius: 9px; padding: 11px 11px 11px 39px; color: var(--muted); font-size: 11px; line-height: 1.6; counter-increment: step; }
+    .sequence li::before { position: absolute; top: 10px; left: 10px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--purple-pale); color: var(--purple-dark); content: counter(step); font-size: 11px; font-weight: 750; }
+    .subheading { margin: 19px 0 0; font-size: 14px; font-weight: 750; }
+    .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .principle { border-left: 3px solid #9a7ab8; border-radius: 0 9px 9px 0; background: #fff; padding: 11px 12px; }
+    .principle strong { display: block; font-size: 12px; }
+    .principle p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .footer { margin: 35px 0 25px; border-top: 1px solid var(--line); padding: 15px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+    @media (max-width: 820px) {
+      .shell { width: min(100% - 28px, 720px); }
+      .top-links { gap: 10px; }
+      .top-links a { font-size: 12px; }
+      .key-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .module-columns, .panel-grid { grid-template-columns: 1fr; }
+      .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .shell { width: calc(100% - 24px); }
+      .topbar { align-items: flex-start; }
+      .top-links { max-width: 155px; justify-content: flex-end; gap: 8px 11px; }
+      .hero { padding: 27px 21px; }
+      .key-grid, .principles { grid-template-columns: 1fr; }
+      .component-list { grid-template-columns: 1fr; }
+      .module-body { padding-left: 18px; }
+      .map-caption { flex-direction: column; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      :root { background: white; }
+      .shell { width: 100%; }
+      .top-links { display: none; }
+      .hero { print-color-adjust: exact; }
+      .diagram-frame, .panel, .module-detail { break-inside: avoid; box-shadow: none; }
+      .module-detail:not([open]) .module-body { display: block; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span><span class="brand-name">safeher</span><span class="brand-sub">Together we rise.</span></span>
+      </a>
+      <nav class="top-links" aria-label="Architecture sections">
+        <a href="#map">Network map</a>
+        <a href="#modules">Modules</a>
+        <a href="#platform">Platform design</a>
+        <a href="#safety">Security &amp; AI</a>
+        <a href="#delivery">Delivery</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">National women and youth empowerment platform · Architecture proposal</p>
+        <h1 id="page-title">One connected ecosystem.<br>More ways to rise.</h1>
+        <p>A proposed, modular, privacy-first digital platform connecting Ethiopian young women, universities, mentors, institutions, and women-led organizations through learning, opportunity, innovation, careers, and human-led support.</p>
+        <p class="slogan">Together We Rise. Together We Lead. Together We Are Safe.</p>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span>Proposed architecture · Institutional participation is not yet implied</span>
+      </section>
+
+      <section class="section" id="map" aria-labelledby="map-title">
+        <p class="section-kicker">01 · Central architecture concept</p>
+        <h2 id="map-title">SafeHer at the center of two unity networks</h2>
+        <p class="section-intro">The Females Unity community and proposed University Integration Network connect through the central SafeHer ecosystem. Eight application modules sit around the core. Dashed connectors represent proposed digital pathways, not existing partnerships or live integrations.</p>
+
+        <div class="diagram-frame" role="region" aria-label="SafeHer architecture map; horizontally scrollable on narrow screens" tabindex="0">
+          <svg class="architecture-map" viewBox="0 0 1400 1220" role="img" aria-labelledby="svg-title svg-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="svg-title">SafeHer national platform architecture</title>
+            <desc id="svg-desc">Females Unity sits above the central SafeHer platform and connects to all eight modules. A proposed network of Ethiopian universities connects through the same platform below it.</desc>
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="#9e86b9"/>
+              </marker>
+              <linearGradient id="hubGradient" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#553280"/>
+                <stop offset="1" stop-color="#825ba7"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Females Unity -->
+            <ellipse cx="700" cy="112" rx="630" ry="92" fill="#faf7fc" stroke="#d9cce7" stroke-width="2"/>
+            <path d="M105 112 C280 5 500 2 700 20 C900 2 1120 5 1295 112 C1120 219 900 222 700 204 C500 222 280 219 105 112Z" fill="none" stroke="#c7b5d8" stroke-dasharray="4 8" stroke-width="1.5"/>
+            <text x="700" y="91" text-anchor="middle" class="small-caps">FEMALES UNITY</text>
+            <text x="700" y="117" text-anchor="middle" class="map-title">STRONGER TOGETHER</text>
+            <text x="700" y="138" text-anchor="middle" class="map-label-small">Collaboration · mentorship · research · leadership · innovation</text>
+            <g>
+              <rect class="map-chip" x="85" y="39" rx="15" width="172" height="31"/><text class="node-title" x="171" y="59" text-anchor="middle">University students</text>
+              <rect class="map-chip" x="288" y="14" rx="15" width="174" height="31"/><text class="node-title" x="375" y="34" text-anchor="middle">High-achieving students</text>
+              <rect class="map-chip" x="496" y="1" rx="15" width="142" height="31"/><text class="node-title" x="567" y="21" text-anchor="middle">Female graduates</text>
+              <rect class="map-chip" x="762" y="1" rx="15" width="189" height="31"/><text class="node-title" x="856" y="21" text-anchor="middle">Lecturers &amp; mentors</text>
+              <rect class="map-chip" x="980" y="14" rx="15" width="196" height="31"/><text class="node-title" x="1078" y="34" text-anchor="middle">Entrepreneurs &amp; innovators</text>
+              <rect class="map-chip" x="1140" y="65" rx="15" width="161" height="31"/><text class="node-title" x="1220" y="85" text-anchor="middle">Women researchers</text>
+              <rect class="map-chip" x="1020" y="173" rx="15" width="150" height="31"/><text class="node-title" x="1095" y="193" text-anchor="middle">Female leaders</text>
+              <rect class="map-chip" x="205" y="173" rx="15" width="187" height="31"/><text class="node-title" x="298" y="193" text-anchor="middle">Women-led organizations</text>
+            </g>
+            <path d="M700 205 L700 277" class="network" marker-end="url(#arrow)"/>
+            <text x="715" y="247" class="map-label-small">community pathways</text>
+
+            <!-- Module connectors behind cards and core -->
+            <g class="connector">
+              <path d="M350 337 C430 337 473 391 540 421"/>
+              <path d="M350 497 C430 497 477 490 540 496"/>
+              <path d="M350 657 C430 657 477 590 540 574"/>
+              <path d="M350 817 C435 817 475 693 540 651"/>
+              <path d="M1050 337 C970 337 927 391 860 421"/>
+              <path d="M1050 497 C970 497 923 490 860 496"/>
+              <path d="M1050 657 C970 657 923 590 860 574"/>
+              <path d="M1050 817 C965 817 925 693 860 651"/>
+            </g>
+
+            <!-- Left-side modules -->
+            <g>
+              <rect class="module-box" x="20" y="270" rx="15" width="330" height="134"/>
+              <circle cx="49" cy="299" r="15" fill="#f2edf8"/><text class="module-letter" x="49" y="303" text-anchor="middle">A</text>
+              <text class="module-title" x="76" y="299">ACADEMIC EXCELLENCE</text>
+              <text class="map-label-small" x="42" y="328">Peer tutoring · live &amp; recorded lessons · notes</text>
+              <text class="map-label-small" x="42" y="346">Exam prep · mentors · progress · recognition</text>
+              <text class="map-label-small" x="42" y="374">Department communities · videos · PDF resources</text>
+
+              <rect class="module-box" x="20" y="430" rx="15" width="330" height="134"/>
+              <circle cx="49" cy="459" r="15" fill="#f2edf8"/><text class="module-letter" x="49" y="463" text-anchor="middle">B</text>
+              <text class="module-title" x="76" y="459">TALENTED STUDENTS COMMUNITY</text>
+              <text class="map-label-small" x="42" y="488">Interest groups · research · academic networking</text>
+              <text class="map-label-small" x="42" y="506">Leadership mentorship · student recognition</text>
+              <text class="map-label-small" x="42" y="534">Cross-campus collaboration · publication pathways</text>
+
+              <rect class="module-box" x="20" y="590" rx="15" width="330" height="134"/>
+              <circle cx="49" cy="619" r="15" fill="#f2edf8"/><text class="module-letter" x="49" y="623" text-anchor="middle">C</text>
+              <text class="module-title" x="76" y="619">SCHOLARSHIPS &amp; OPPORTUNITIES</text>
+              <text class="map-label-small" x="42" y="648">Local &amp; global funding · exchanges · fellowships</text>
+              <text class="map-label-small" x="42" y="666">Jobs · internships · matching · deadline alerts</text>
+              <text class="map-label-small" x="42" y="694">Provider verification · application tutorials</text>
+
+              <rect class="module-box" x="20" y="750" rx="15" width="330" height="134"/>
+              <circle cx="49" cy="779" r="15" fill="#f2edf8"/><text class="module-letter" x="49" y="783" text-anchor="middle">D</text>
+              <text class="module-title" x="76" y="779">WOMEN INNOVATORS &amp; ENTREPRENEURS</text>
+              <text class="map-label-small" x="42" y="808">Women-led ventures · STEM · agriculture · ICT</text>
+              <text class="map-label-small" x="42" y="826">Idea &amp; business plans · mentors · competitions</text>
+              <text class="map-label-small" x="42" y="854">Grants · investors · founder networks · IP awareness</text>
+            </g>
+
+            <!-- SafeHer central platform -->
+            <g>
+              <rect x="540" y="302" rx="26" width="320" height="504" fill="url(#hubGradient)"/>
+              <text x="700" y="339" text-anchor="middle" fill="#e9ddf3" font-family="Inter, sans-serif" font-size="10" font-weight="800" letter-spacing="2">NATIONAL DIGITAL ECOSYSTEM</text>
+                <text x="700" y="380" text-anchor="middle" fill="#fff" font-family="Georgia, serif" font-size="40" font-weight="700">SAFEHER</text>
+                <text x="700" y="407" text-anchor="middle" fill="#f3ebf7" font-family="Inter, sans-serif" font-size="12">Together We Rise. Together We Lead. Together We Are Safe.</text>
+              <line x1="580" y1="424" x2="820" y2="424" stroke="#ffffff" stroke-opacity=".3"/>
+              <g font-family="Inter, sans-serif" font-size="11">
+                <rect x="573" y="445" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="471" text-anchor="middle" fill="#fff">Identity · consent · access control</text>
+                <rect x="573" y="499" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="525" text-anchor="middle" fill="#fff">Eight connected empowerment modules</text>
+                <rect x="573" y="553" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="579" text-anchor="middle" fill="#fff">Human-led safety case management</text>
+                <rect x="573" y="607" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="633" text-anchor="middle" fill="#fff">Bounded AI assistance · human oversight</text>
+                <rect x="573" y="661" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="687" text-anchor="middle" fill="#fff">Proposed university &amp; partner integrations</text>
+                <rect x="573" y="715" rx="9" width="254" height="43" fill="#ffffff" fill-opacity=".12"/>
+                <text x="700" y="741" text-anchor="middle" fill="#fff">Privacy-preserving institutional insights</text>
+              </g>
+              <text x="700" y="785" text-anchor="middle" fill="#eee5f5" font-family="Inter, sans-serif" font-size="9">One governed platform · modular services · shared safeguards</text>
+            </g>
+
+            <!-- Right-side modules -->
+            <g>
+              <rect class="module-box" x="1050" y="270" rx="15" width="330" height="134"/>
+              <circle cx="1079" cy="299" r="15" fill="#fcf0f3"/><text x="1079" y="303" text-anchor="middle" fill="#bd5876" font-family="Inter, sans-serif" font-size="11" font-weight="800">E</text>
+              <text class="module-title" x="1106" y="299">SAFETY &amp; CASE MANAGEMENT</text>
+              <text class="map-label-small" x="1072" y="328">Confidential &amp; anonymous options · case tracking</text>
+              <text class="map-label-small" x="1072" y="346">Human review · referrals · follow-up · closure</text>
+              <text class="map-label-small" x="1072" y="374">AI may assist; never investigates or judges</text>
+
+              <rect class="module-box" x="1050" y="430" rx="15" width="330" height="134"/>
+              <circle cx="1079" cy="459" r="15" fill="#fcf0f3"/><text x="1079" y="463" text-anchor="middle" fill="#bd5876" font-family="Inter, sans-serif" font-size="11" font-weight="800">F</text>
+              <text class="module-title" x="1106" y="459">WOMEN EMPOWERMENT ACADEMY</text>
+              <text class="map-label-small" x="1072" y="488">Leadership · finance · digital literacy &amp; AI</text>
+              <text class="map-label-small" x="1072" y="506">Careers · communication · negotiation · STEM</text>
+              <text class="map-label-small" x="1072" y="534">Governance · ethics · confidence building</text>
+
+              <rect class="module-box" x="1050" y="590" rx="15" width="330" height="134"/>
+              <circle cx="1079" cy="619" r="15" fill="#fcf0f3"/><text x="1079" y="623" text-anchor="middle" fill="#bd5876" font-family="Inter, sans-serif" font-size="11" font-weight="800">G</text>
+              <text class="module-title" x="1106" y="619">EMPLOYMENT &amp; CAREER GATEWAY</text>
+              <text class="map-label-small" x="1072" y="648">Graduate pathways · verified jobs · internships</text>
+              <text class="map-label-small" x="1072" y="666">CVs · portfolios · remote work · networking</text>
+              <text class="map-label-small" x="1072" y="694">Talent profiles shared only with user consent</text>
+
+              <rect class="module-box" x="1050" y="750" rx="15" width="330" height="134"/>
+              <circle cx="1079" cy="779" r="15" fill="#fcf0f3"/><text x="1079" y="783" text-anchor="middle" fill="#bd5876" font-family="Inter, sans-serif" font-size="11" font-weight="800">H</text>
+              <text class="module-title" x="1106" y="779">GOVERNMENT &amp; INSTITUTIONS</text>
+              <text class="map-label-small" x="1072" y="808">Ministries · universities · NGOs · partners</text>
+              <text class="map-label-small" x="1072" y="826">Role-specific dashboards · aggregate indicators</text>
+              <text class="map-label-small" x="1072" y="854">Empowerment monitoring · privacy by design</text>
+            </g>
+
+            <!-- Proposed University Unity -->
+            <path d="M700 807 L700 875" class="network" marker-end="url(#arrow)"/>
+            <ellipse cx="700" cy="1056" rx="630" ry="145" fill="#f3f8f6" stroke="#bbd7d0" stroke-width="2"/>
+            <ellipse cx="700" cy="1056" rx="565" ry="116" fill="none" stroke="#9fc5bc" stroke-dasharray="4 8" stroke-width="1.5"/>
+            <text x="700" y="1008" text-anchor="middle" fill="#317d77" font-family="Inter, sans-serif" font-size="9" font-weight="800" letter-spacing="1.1">UNIVERSITY INTEGRATION NETWORK</text>
+            <text x="700" y="1033" text-anchor="middle" class="map-title">UNIVERSITY UNITY — ONE NETWORK, ONE GOAL</text>
+            <text x="700" y="1054" text-anchor="middle" class="map-label-small">CONNECTING ETHIOPIAN UNIVERSITIES WITH SAFEHER</text>
+            <text x="700" y="1073" text-anchor="middle" fill="#317d77" font-family="Inter, sans-serif" font-size="9" font-weight="700">PROPOSED INSTITUTIONAL CONNECTIONS · PARTICIPATION SUBJECT TO AGREEMENT</text>
+            <g>
+              <rect x="79" y="948" rx="15" width="193" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="175" y="968" text-anchor="middle">Addis Ababa University</text>
+              <rect x="304" y="908" rx="15" width="169" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="388" y="928" text-anchor="middle">University of Gondar</text>
+              <rect x="495" y="893" rx="15" width="168" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="579" y="913" text-anchor="middle">Bahir Dar University</text>
+              <rect x="735" y="893" rx="15" width="147" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="808" y="913" text-anchor="middle">Jimma University</text>
+              <rect x="916" y="908" rx="15" width="164" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="998" y="928" text-anchor="middle">Hawassa University</text>
+              <rect x="1127" y="948" rx="15" width="193" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="1223" y="968" text-anchor="middle">Haramaya University</text>
+              <rect x="942" y="1143" rx="15" width="170" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="1027" y="1163" text-anchor="middle">Mekelle University</text>
+              <rect x="289" y="1143" rx="15" width="269" height="31" fill="#fff" stroke="#bdd5ce"/><text class="node-title" x="423" y="1163" text-anchor="middle">Other federal &amp; regional universities</text>
+            </g>
+            <g fill="none" stroke="#73a99b" stroke-width="1.5" stroke-dasharray="4 6">
+              <path d="M175 979 L175 1003"/><path d="M388 939 L470 985"/><path d="M579 924 L590 981"/><path d="M808 924 L800 981"/>
+              <path d="M998 939 L930 985"/><path d="M1223 979 L1223 1003"/><path d="M1027 1143 L930 1114"/><path d="M423 1143 L470 1114"/>
+            </g>
+          </svg>
+          <div class="map-caption">
+            <span><strong>Reading the map:</strong> The center is the shared platform; side panels are modules; the top and bottom circles represent the two interconnected unity systems.</span>
+            <span>Scroll horizontally to inspect the diagram on a small screen.</span>
+          </div>
+        </div>
+
+        <div class="key-grid" aria-label="Unity system connections">
+          <article class="key-card"><b>Females Unity</b><p>Connect learners, high achievers, graduates, mentors, researchers, leaders, founders, and women-led organizations.</p></article>
+          <article class="key-card"><b>University Unity</b><p>Proposed institutional links to Addis Ababa, Gondar, Bahir Dar, Jimma, Hawassa, Haramaya, Mekelle, and other universities.</p></article>
+          <article class="key-card"><b>Shared collaboration</b><p>Academic networks, mentorship, research, scholarship sharing, innovation, and leadership development.</p></article>
+          <article class="key-card"><b>Institutional connection</b><p>Gender affairs, authorized administration, aggregate reporting, and national empowerment monitoring.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="users" aria-labelledby="users-title">
+        <p class="section-kicker">02 · People and access</p>
+        <h2 id="users-title">One platform, distinct responsibilities</h2>
+        <p class="section-intro">Access is purpose-specific: community participation does not grant access to confidential support cases, and institutional reporting does not expose personal student records.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User group</th><th>Primary needs</th><th>Access boundary</th></tr></thead>
+            <tbody>
+              <tr><td>Female university students and high-achieving senior-high-school students</td><td>Learning, peer tutorials, study communities, recognition, scholarships, support and career readiness.</td><td>Control profile visibility; access learning spaces; see only their own cases and activity.</td></tr>
+              <tr><td>Female graduates, lecturers, academic mentors and researchers</td><td>Mentorship, research collaboration, teaching, publication pathways and professional networking.</td><td>Mentor or contributor access is scoped, screened where appropriate, and never grants case access by default.</td></tr>
+              <tr><td>Women entrepreneurs, innovators, leaders and women-led organizations</td><td>Innovation support, founder networks, training, partnerships, grants and responsible visibility.</td><td>Organization memberships and business records are scoped to authorized members.</td></tr>
+              <tr><td>University gender affairs officers and university administrators</td><td>Support referrals, authorized casework and privacy-preserving institutional insight.</td><td>Separate roles: assigned caseworkers see assigned cases; administrators receive only approved aggregate data.</td></tr>
+              <tr><td>Government ministry representatives</td><td>National women empowerment monitoring and program-level reporting.</td><td>Institutional dashboards use minimum-necessary, aggregated information; no individual case files.</td></tr>
+              <tr><td>NGOs, development partners, scholarship providers and employers</td><td>Offer support, funding, learning, internships and employment opportunities.</td><td>Verified organization accounts; access limited to their own listings and explicitly consented candidate information.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout neutral"><strong>Youth protection:</strong> The platform should assess age-appropriate requirements for senior high-school participants. Until local policy and safeguarding processes are approved, apply age-aware defaults, minimize collected data, restrict adult-to-minor contact, and provide clear escalation and consent rules. Do not assume one consent model fits every age or jurisdiction.</div>
+      </section>
+
+      <section class="section" id="modules" aria-labelledby="modules-title">
+        <p class="section-kicker">03 · Eight core application modules</p>
+        <h2 id="modules-title">A connected pathway from learning to leadership</h2>
+        <p class="section-intro">Expand each module for its complete functional scope. The arrangement mirrors the left/right architecture map above.</p>
+        <div class="module-columns">
+          <details class="module-detail">
+            <summary><span class="module-index">A</span><span class="module-heading">Academic Excellence and Tutorial Platform</span></summary>
+            <div class="module-body"><p>Peer-led and department-based academic support, designed around student learning progress.</p><ul>
+              <li>Senior female students provide tutorials and peer tutoring to junior students.</li><li>Department-based learning communities and academic mentorship.</li>
+              <li>Live and recorded lessons, video lectures, PDF notes, and shared learning materials.</li><li>Examination preparation, revision resources, and study sessions.</li>
+              <li>Top-scoring student recognition and consent-aware celebration of achievement.</li><li>Academic progress tracking visible to the student, with role-limited institutional aggregates.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">E</span><span class="module-heading">SafeHer Protection and Case Management</span></summary>
+            <div class="module-body"><p>A confidential support pathway with trained human caseworkers and the survivor's choices at its center.</p><ul>
+              <li>Reporting for sexual harassment, gender-based violence, discrimination, bullying, intimidation, online harassment and cyberbullying, academic exploitation, workplace harassment, and other welfare concerns.</li>
+              <li>Secure complaint submission, anonymous options where appropriate, emergency assistance and safety information.</li><li>Risk classification and prioritization to assist trained staff, not to decide a person's credibility or outcome.</li>
+              <li>Authorized caseworker assignment, secure case tracking, university gender office, legal assistance and professional counselling referrals.</li><li>Follow-up, survivor-informed updates, and closure reporting.</li>
+              <li>AI may assist with categorization, information, or referral suggestions; AI must never independently investigate, determine guilt, or make legal decisions.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">B</span><span class="module-heading">Talented Female Students Community</span></summary>
+            <div class="module-body"><p>Student-led national communities that make collaboration and recognition possible across campuses.</p><ul>
+              <li>Interest-based collaboration groups and access-controlled discussion rooms.</li><li>Research groups, academic networking, and university-to-university connections.</li>
+              <li>Female leadership mentorship, talent identification, and student recognition.</li><li>Research collaboration and student research publication opportunities.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">F</span><span class="module-heading">Women Empowerment Academy</span></summary>
+            <div class="module-body"><p>Structured learning journeys, accessible on mobile and adaptable to low-bandwidth connections.</p><ul>
+              <li>Leadership and governance; public speaking; entrepreneurship and financial literacy.</li><li>Digital literacy and responsible AI skills; career development; communication and negotiation.</li>
+              <li>Women in STEM; professional ethics; confidence building.</li><li>Training modules, learning progress, certificates or recognition only when program criteria are met.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">C</span><span class="module-heading">Scholarship and Opportunities Center</span></summary>
+            <div class="module-body"><p>Opportunity discovery and preparation, with transparent providers and clear deadline provenance.</p><ul>
+              <li>Local and international scholarships, fully funded postgraduate opportunities, exchange programs, fellowships, internships and employment.</li>
+              <li>Eligibility matching based on user-provided profile details and explicit consent.</li><li>Deadline notifications with timezone and source attribution.</li>
+              <li>Application preparation tutorials and opportunity guidance.</li><li>Verified scholarship provider accounts, moderation, reporting, and listing expiry/revalidation.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">G</span><span class="module-heading">Employment and Career Gateway</span></summary>
+            <div class="module-body"><p>Career readiness and opportunity access with affirmative control over talent profile sharing.</p><ul>
+              <li>Graduate employment registration; verified job and internship opportunities; remote work opportunities.</li><li>CV and portfolio development; professional networking; internship matching.</li>
+              <li>A female graduate talent database only with informed, revocable consent.</li><li>Employers see candidate data only for an explicitly authorized purpose and time period.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">D</span><span class="module-heading">Women Innovators and Entrepreneurship Hub</span></summary>
+            <div class="module-body"><p>A collaborative place to take women-led ideas from exploration to venture development.</p><ul>
+              <li>Women-led startup registration; idea submission; AI, ICT, engineering, agriculture and science innovation.</li><li>Startup mentorship, business plan development, innovation competitions.</li>
+              <li>Investor and grant connections; women founders' networking.</li><li>Intellectual property awareness and referrals to qualified advice.</li>
+            </ul></div>
+          </details>
+          <details class="module-detail">
+            <summary><span class="module-index">H</span><span class="module-heading">Government and Institutional Integration</span></summary>
+            <div class="module-body"><p>Dedicated, least-privilege workspaces for participating public and partner institutions.</p><ul>
+              <li>Dashboards for the Ministry of Women and Social Affairs, Ministry of Youth and Sports, federal and regional universities, university gender affairs directorates, NGOs and development organizations.</li>
+              <li>National women's empowerment program monitoring; female student academic excellence indicators.</li><li>Scholarship and employment statistics; university gender affairs integration and institutional reporting.</li>
+              <li>Data sharing only through approved agreements, lawful purpose, role-scoped access, and privacy-preserving aggregation.</li>
+            </ul></div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section" id="platform" aria-labelledby="platform-title">
+        <p class="section-kicker">04 · Logical system architecture</p>
+        <h2 id="platform-title">Scale by clear boundaries, not early complexity</h2>
+        <p class="section-intro">Start with a modular application and well-defined domain boundaries. Separate sensitive case data and its access policies from the general community, learning, opportunity, and analytics domains. Scale individual services only when measured demand and operational maturity justify it.</p>
+        <div class="panel-grid">
+          <article class="panel">
+            <h3>Experience &amp; access layer</h3>
+            <p>Accessible, low-bandwidth entry points for different roles, with a consistent identity and consent model.</p>
+            <div class="component-list">
+              <div class="component"><strong>Student web / installable PWA</strong><span>Responsive learning, communities, opportunities, careers and support pathways.</span></div>
+              <div class="component"><strong>Institutional portal</strong><span>Separate workspaces, approval flows and approved aggregate dashboards.</span></div>
+              <div class="component"><strong>Partner / provider portal</strong><span>Verified listings, organization membership and moderated opportunity publishing.</span></div>
+              <div class="component"><strong>Notifications</strong><span>In-app and opt-in email/SMS where permitted; minimal sensitive details in messages.</span></div>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Application domains</h3>
+            <p>Each module owns its business rules and records. Shared capabilities are centrally governed.</p>
+            <div class="component-list">
+              <div class="component"><strong>Identity &amp; consent</strong><span>Authentication, verified attributes, role grants, preferences and revocation.</span></div>
+              <div class="component"><strong>Learning &amp; community</strong><span>Courses, resources, groups, mentorship, moderation and progress.</span></div>
+              <div class="component"><strong>Opportunity &amp; career</strong><span>Providers, listings, eligibility criteria, applications and candidate consent.</span></div>
+              <div class="component"><strong>Venture &amp; academy</strong><span>Startup profiles, mentorship, training paths, progress and recognition.</span></div>
+              <div class="component"><strong>Protection casework</strong><span>Isolated case records, assignment, referral, follow-up and closure workflows.</span></div>
+              <div class="component"><strong>Institutional integration</strong><span>Approved data exchange, organization administration and aggregate reporting.</span></div>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Shared platform services</h3>
+            <p>Reusable capabilities that keep security, reliability, and operations consistent across modules.</p>
+            <div class="component-list">
+              <div class="component"><strong>Policy enforcement</strong><span>Role- and attribute-based authorization at every data access boundary.</span></div>
+              <div class="component"><strong>Content &amp; media</strong><span>Malware scanning, safe upload, transcoding, and controlled file delivery.</span></div>
+              <div class="component"><strong>Search &amp; matching</strong><span>Consent-filtered discovery; no case content in general indexes.</span></div>
+              <div class="component"><strong>Notification orchestration</strong><span>Preference, quiet hours, delivery status and privacy-aware templates.</span></div>
+              <div class="component"><strong>AI gateway</strong><span>Approved models, narrow tasks, redaction, logging and human-review controls.</span></div>
+              <div class="component"><strong>Audit &amp; observability</strong><span>Security audit trails separated from operational diagnostics and analytics.</span></div>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Data &amp; infrastructure layer</h3>
+            <p>Keep source-of-truth data, sensitive evidence, search indexes, and aggregate analytics distinct.</p>
+            <div class="layer-stack">
+              <div class="layer"><b>Relational</b><span>Transactional relational database for identity references, learning, opportunities, case metadata and consent.</span></div>
+              <div class="layer"><b>Protected files</b><span>Encrypted object storage for learning media and a separately permissioned store for sensitive evidence.</span></div>
+              <div class="layer"><b>Search &amp; cache</b><span>Search index for approved public/consented content; cache holds no sensitive case payloads.</span></div>
+              <div class="layer"><b>Events</b><span>Transactional outbox and queue for durable notifications, integrations and asynchronous processing.</span></div>
+              <div class="layer"><b>Analytics</b><span>Purpose-limited, de-identified or aggregated data with small-cell suppression and retention policy.</span></div>
+              <div class="layer"><b>Operations</b><span>Managed runtime, secrets/key management, backups, monitoring, recovery and tested incident response.</span></div>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="subheading">Core data model (logical entities)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Domain</th><th>Core entities</th><th>Boundary / relationship</th></tr></thead>
+            <tbody>
+              <tr><td>Identity &amp; consent</td><td>User, Profile, Organization, Membership, RoleGrant, ConsentRecord, Preference</td><td>Identity provider holds credentials; applications retain only necessary profile and authorization references.</td></tr>
+              <tr><td>Learning &amp; community</td><td>Course, Lesson, Resource, TutorialSession, Enrollment, StudyGroup, Mentorship, ResearchGroup, Publication</td><td>Resources have ownership, moderation state, visibility, retention, and copyright review metadata.</td></tr>
+              <tr><td>Opportunity &amp; career</td><td>Provider, Verification, Opportunity, EligibilityRule, SavedItem, ApplicationSupport, CandidateProfile, ShareGrant</td><td>Candidate records are private by default; ShareGrant scopes recipient, fields, purpose and expiry.</td></tr>
+              <tr><td>Innovation &amp; academy</td><td>Venture, Idea, BusinessPlan, MentorMatch, Competition, FundingReferral, LearningPath, Progress</td><td>Business and intellectual property details are restricted to permitted collaborators.</td></tr>
+              <tr><td>Protection</td><td>Case, ReportChannel, RiskReview, Assignment, Referral, FollowUp, Closure, EvidenceReference, AccessAudit</td><td>Separate schema/service boundary, dedicated access policy, encryption/key scope, and audited staff access.</td></tr>
+              <tr><td>Institutional analytics</td><td>Institution, Program, AggregateMetric, DataAgreement, IntegrationCredential, DashboardGrant</td><td>Only approved metrics are exported; suppress small cohorts that could identify an individual.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="api" aria-labelledby="api-title">
+        <p class="section-kicker">05 · API and integration architecture</p>
+        <h2 id="api-title">Explicit contracts for users and institutions</h2>
+        <p class="section-intro">Use versioned, documented APIs with server-side authorization on every request. APIs shown here are proposed resource groups, not claims of existing integrations.</p>
+        <div class="panel-grid">
+          <article class="panel">
+            <h3>Proposed API groups</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Resource group</th><th>Example responsibility</th></tr></thead>
+                <tbody>
+                  <tr><td>/v1/identity, /v1/consents</td><td>Profile, preferences, consent grants and withdrawal.</td></tr>
+                  <tr><td>/v1/learning, /v1/communities</td><td>Lessons, resources, sessions, groups and mentorship.</td></tr>
+                  <tr><td>/v1/opportunities, /v1/providers</td><td>Verified listings, eligibility, saves and deadline subscriptions.</td></tr>
+                  <tr><td>/v1/ventures, /v1/academy, /v1/careers</td><td>Startup support, learning paths, and consented talent discovery.</td></tr>
+                  <tr><td>/v1/support/cases</td><td>Restricted case submission, assigned casework, referrals and follow-up.</td></tr>
+                  <tr><td>/v1/institutions, /v1/metrics</td><td>Institution enrollment, agreed data exchange and aggregate indicators.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Document contracts with an OpenAPI specification; use stable resource IDs, pagination, validation, consistent errors, idempotency for retryable submissions, and explicit API versioning.</p>
+          </article>
+          <article class="panel">
+            <h3>Proposed partner connection patterns</h3>
+            <ol class="sequence">
+              <li><strong>Identity:</strong> OIDC / OAuth 2.1 for sign-in and delegated access, MFA for privileged roles, short-lived tokens and scoped grants.</li>
+              <li><strong>University systems:</strong> Optional SAML/OIDC federation or approved API exchange after institution-specific security and data-sharing agreements.</li>
+              <li><strong>Partner listings:</strong> Verified partner portal and signed webhook delivery; validate signatures, replay windows and retries.</li>
+              <li><strong>Government / NGO reporting:</strong> Publish only approved aggregates through authorized dashboards or scheduled exports with recorded purpose and access history.</li>
+              <li><strong>Human referrals:</strong> Share only user-authorized, minimum-necessary referral details with a named recipient or approved service.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="safety" aria-labelledby="safety-title">
+        <p class="section-kicker">06 · Safety, privacy and cybersecurity</p>
+        <h2 id="safety-title">Protection is a platform property</h2>
+        <p class="section-intro">The design treats reports of violence, harassment, discrimination, exploitation, and welfare concerns as highly sensitive. Production policies and legal obligations must be reviewed with qualified Ethiopian counsel, safeguarding practitioners, participating institutions, and affected communities before launch.</p>
+        <div class="panel-grid">
+          <article class="panel">
+            <h3>Identity &amp; access controls</h3>
+            <ul class="sequence">
+              <li>Use a trusted identity provider, secure recovery, MFA for caseworkers and administrators, and step-up authentication for high-risk actions.</li>
+              <li>Combine role-based authorization with context attributes: institution, case assignment, purpose, consent, and record sensitivity.</li>
+              <li>Default to least privilege and deny by default; separate student, mentor, provider, caseworker, university administrator and ministry roles.</li>
+              <li>Review privileged access periodically; revoke promptly when roles or affiliations change.</li>
+              <li>Protect sessions with secure, HttpOnly, SameSite cookies, CSRF defenses, short privileged sessions and safe account recovery.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Data protection lifecycle</h3>
+            <ul class="sequence">
+              <li>Map purpose and sensitivity before collection; collect the minimum needed and make optional fields genuinely optional.</li>
+              <li>Encrypt data in transit and at rest; use managed key rotation and consider separate keys for protection records and evidence.</li>
+              <li>Keep sensitive reports out of application logs, analytics, search indexes, email/SMS content and general-purpose AI prompts.</li>
+              <li>Define retention, legal holds, deletion, correction, access requests and backup expiry before accepting real reports.</li>
+              <li>Maintain append-only security audit records for case access, exports, role changes and consent changes; limit who can inspect the audit itself.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Protection case workflow</h3>
+            <ol class="sequence">
+              <li>Explain privacy limits, reporting choices, possible referrals and emergency guidance before collection.</li>
+              <li>Offer secure report options and anonymous or pseudonymous pathways where operationally and legally appropriate; never promise absolute anonymity.</li>
+              <li>Issue a non-guessable reference; separate identity/contact details from narrative and evidence where feasible.</li>
+              <li>Assign trained, authorized human caseworkers; support supervisor escalation, conflict-of-interest reassignment and auditable access.</li>
+              <li>Use AI only for optional administrative assistance with human review; preserve a no-AI workflow and a way to correct AI suggestions.</li>
+              <li>Record referrals, follow-up preferences and closure outcomes with the survivor's safety, consent and applicable obligations in view.</li>
+            </ol>
+          </article>
+          <article class="panel">
+            <h3>Operational security &amp; resilience</h3>
+            <ul class="sequence">
+              <li>Apply secure development lifecycle controls: peer review, dependency scanning, secrets management, environment separation and release approvals.</li>
+              <li>Use WAF / rate limiting, input validation, output encoding, CSRF protections, secure upload scanning and abuse reporting.</li>
+              <li>Monitor security events without placing sensitive report content in telemetry; alert on unusual exports, access patterns and privilege changes.</li>
+              <li>Encrypt and test backups; define recovery objectives with stakeholders and rehearse restoration and incident response.</li>
+              <li>Establish a clear incident process, survivor-safety escalation, breach assessment, partner communication and lawful notification procedures.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="callout"><strong>Safety-critical boundary:</strong> AI must never independently investigate, determine guilt, make legal decisions, or replace trained human caseworkers. Automated risk signals may inform a human review only after a documented safety assessment, and must not silently block, close, or downgrade a report.</div>
+      </section>
+
+      <section class="section" id="ai" aria-labelledby="ai-title">
+        <p class="section-kicker">07 · Responsible AI architecture</p>
+        <h2 id="ai-title">Assist people; do not make high-impact decisions for them</h2>
+        <p class="section-intro">Route AI features through one governed orchestration layer. Each feature has an owner, purpose, evaluation plan, data boundary, human fallback and visible disclosure.</p>
+        <div class="panel-grid">
+          <article class="panel">
+            <h3>Appropriate assistance</h3>
+            <div class="principles">
+              <div class="principle"><strong>Study support</strong><p>Summarize approved course material, explain concepts, and suggest study plans with clear uncertainty.</p></div>
+              <div class="principle"><strong>Opportunity discovery</strong><p>Suggest potential matches from user-provided profile details and explain which criteria may fit.</p></div>
+              <div class="principle"><strong>Application preparation</strong><p>Offer draft feedback and preparation guidance without fabricating credentials or guarantees.</p></div>
+              <div class="principle"><strong>Accessibility</strong><p>Help with translation, plain-language summaries, captions and low-bandwidth content formats.</p></div>
+              <div class="principle"><strong>Safety information</strong><p>Surface approved support information and possible referral pathways; direct urgent situations to human channels.</p></div>
+              <div class="principle"><strong>Case administration</strong><p>Optional category suggestions or summaries for an authorized human reviewer, never an autonomous outcome.</p></div>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>AI governance safeguards</h3>
+            <ul class="sequence">
+              <li>Do not use sensitive case narratives, evidence, identifying details or private community content to train general models.</li>
+              <li>Minimize or redact personal data before approved inference; assess vendor retention, residency, access, subprocessors and model-training terms.</li>
+              <li>Restrict retrieval to the user's authorized content; enforce source permissions before generation, not only after.</li>
+              <li>Show when users are interacting with AI; label suggestions, cite sources where available, and provide correction/reporting paths.</li>
+              <li>Evaluate language, gender and regional bias; test hallucinations, unsafe referrals, prompt injection and out-of-scope requests.</li>
+              <li>Keep human override, auditability, version control, monitoring, rollback and a non-AI fallback.</li>
+            </ul>
+            <div class="callout neutral"><strong>Not delegated to AI:</strong> guilt, credibility, legal status, formal eligibility decisions, emergency escalation decisions, investigation, or case closure.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="delivery" aria-labelledby="delivery-title">
+        <p class="section-kicker">08 · Delivery, integrations and quality</p>
+        <h2 id="delivery-title">A phased national rollout with evidence at every step</h2>
+        <div class="panel-grid">
+          <article class="panel">
+            <h3>Deployment and scaling path</h3>
+            <ol class="sequence">
+              <li><strong>Discover &amp; govern:</strong> Co-design with students, survivors' advocates, university gender offices, administrators and public partners. Agree service ownership, safeguarding, data agreements and support capacity.</li>
+              <li><strong>Secure foundation:</strong> Identity, consent, access controls, accessible student experience, audit, secure deployment pipeline, backup, monitoring and incident playbooks.</li>
+              <li><strong>Initial modules:</strong> Launch learning communities, verified opportunities and empowerment content with a small set of willing pilot partners.</li>
+              <li><strong>Protection readiness:</strong> Do not accept real sensitive reports until trained staff, referral agreements, confidentiality limits, case procedures and technical controls are independently exercised.</li>
+              <li><strong>Expand &amp; integrate:</strong> Add ventures, career matching, institutional dashboards and university federation only after opt-in agreements, local validation and support capacity.</li>
+              <li><strong>Scale selectively:</strong> Start as a modular monolith with managed relational storage and a durable job queue. Split a domain into an independently deployed service only when load, resilience or ownership requires it.</li>
+            </ol>
+          </article>
+          <article class="panel">
+            <h3>Non-functional targets to agree before procurement</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Quality</th><th>Design requirement</th></tr></thead>
+                <tbody>
+                  <tr><td>Availability</td><td>Set per-module SLOs; prioritize authentication, learning access and support pathways; publish maintenance and outage guidance.</td></tr>
+                  <tr><td>Performance</td><td>Mobile-first pages, compressed media, resumable downloads, caching of non-sensitive content and graceful low-bandwidth behavior.</td></tr>
+                  <tr><td>Accessibility</td><td>Keyboard and screen-reader support, contrast and focus visibility, captions, plain language and user testing with disabled students.</td></tr>
+                  <tr><td>Localization</td><td>Externalized content; validate English and prioritized Ethiopian languages with local translators and communities.</td></tr>
+                  <tr><td>Privacy</td><td>Consent, retention, deletion, access boundaries, small-group aggregation and safe notification content are testable acceptance criteria.</td></tr>
+                  <tr><td>Resilience</td><td>Define and test recovery objectives, backups, restore procedures, queue retries and vendor failure behavior.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Institutional participation and data sharing</h3>
+            <p>All named university and government connections are proposed. A university or ministry is not represented as a partner merely because it appears in this architecture.</p>
+            <ul class="sequence">
+              <li>Each participating institution opts in through a documented agreement naming purpose, data fields, responsible officers, retention and incident contacts.</li>
+              <li>Use a sandbox and test credentials before production data exchange; review security, identity assurance and operational readiness.</li>
+              <li>Provide institution-scoped access and dashboards; verify that aggregate outputs cannot identify individual students through small cohorts or repeated queries.</li>
+              <li>Support revoking integration credentials and ending an institution's participation without destroying unrelated student access.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Success measures and evaluation</h3>
+            <p>Measure outcomes without turning people into surveillance data. Set baselines and targets with participating communities; publish definitions and limitations.</p>
+            <div class="component-list">
+              <div class="component"><strong>Academic</strong><span>Tutorial access, learning engagement and progress indicators in aggregate.</span></div>
+              <div class="component"><strong>Opportunity</strong><span>Verified listings, application support engagement and scholarship/employment outcomes where voluntarily reported.</span></div>
+              <div class="component"><strong>Empowerment</strong><span>Training completion, mentorship participation, innovation activity and cross-campus collaboration.</span></div>
+              <div class="component"><strong>Safety service quality</strong><span>Response timeliness, referral completion and service feedback, reported in privacy-preserving aggregates—not case narratives.</span></div>
+            </div>
+          </article>
+        </div>
+        <div class="callout neutral"><strong>Architecture decisions still requiring local validation:</strong> hosting and data residency, applicable Ethiopian legal requirements, age and consent policy, integration standards at each university, case retention and disclosure rules, language priorities, availability targets, and which institution operates or oversees the platform.</div>
+      </section>
+    </main>
+
+    <footer class="footer">SafeHer architecture proposal · University participation and integrations are proposed, subject to agreement. This design is not legal advice, a live service description, or a claim that the named institutions have joined.</footer>
+  </div>
+</body>
+</html>

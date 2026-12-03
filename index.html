@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#faf8f6">
+  <title>SafeHer — Together We Rise</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #261e33;
+      --muted: #625b6e;
+      --purple: #5b3288;
+      --purple-dark: #42225f;
+      --purple-soft: #f0e9f7;
+      --rose: #b84065;
+      --rose-soft: #fff0f3;
+      --gold: #a37520;
+      --green: #287466;
+      --line: #e5dfeb;
+      --canvas: #faf8f6;
+      --white: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #ba9be4; outline-offset: 3px; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 4; display: flex; width: 254px;
+      flex-direction: column; border-right: 1px solid var(--line); background: var(--white);
+      overflow-y: auto; padding: 27px 17px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 11px; color: var(--ink); text-decoration: none; }
+    .brand-mark {
+      display: grid; width: 39px; height: 39px; place-items: center; border-radius: 14px;
+      background: linear-gradient(145deg, #7548a3, #4f2b79); color: white; font-size: 23px;
+    }
+    .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 700; letter-spacing: -.7px; }
+    .brand-tag { margin: 3px 0 0; color: var(--muted); font-size: 12px; letter-spacing: .2px; }
+    .nav-label { margin: 35px 11px 11px; color: #625b6e; font-size: 11px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item {
+      display: flex; min-height: 43px; align-items: center; gap: 12px; border: 0; border-radius: 10px;
+      background: transparent; padding: 0 11px; color: #625b6e; cursor: pointer; font-size: 13px; text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .nav-item:hover { background: #f9f6fc; color: var(--purple); }
+    .nav-item.active { background: var(--purple-soft); color: var(--purple-dark); font-weight: 650; }
+    .nav-icon { display: grid; width: 19px; place-items: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .sidebar-note { border: 1px solid #efe8f4; border-radius: 13px; background: #fbf8fd; padding: 13px; }
+    .sidebar-note strong { display: block; font-size: 12px; }
+    .sidebar-note p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .profile { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 11px 5px 0; border-top: 1px solid var(--line); }
+    .avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #f4e4dc; color: #80533e; font-size: 11px; font-weight: 700; }
+    .profile-name { font-size: 12px; font-weight: 650; }
+    .profile-role { margin-top: 3px; color: var(--muted); font-size: 11px; }
+
+    .main { min-height: 100vh; margin-left: 254px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 3; display: flex; height: 75px; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); background: rgba(252,250,248,.94); padding: 0 39px; backdrop-filter: blur(12px);
+    }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .search { position: relative; }
+    .search span { position: absolute; top: 8px; left: 12px; color: #9992a0; font-size: 14px; }
+    .search input { width: 214px; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: white; padding: 0 10px 0 34px; color: var(--ink); font-size: 13px; }
+    .icon-button { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: white; cursor: pointer; }
+    .icon-button:hover { border-color: #d9cbe7; color: var(--purple); }
+    .page { width: min(1120px, 100%); margin: 0 auto; padding: 31px 39px 54px; }
+    .welcome { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 8px; color: var(--rose); font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 3vw, 35px); font-weight: 500; letter-spacing: -.8px; }
+    .intro { max-width: 580px; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .date-pill { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 9px; background: white; padding: 9px 11px; color: #625b6e; font-size: 12px; }
+    .hero {
+      position: relative; display: flex; min-height: 187px; align-items: center; justify-content: space-between; overflow: hidden;
+      border-radius: 16px; background: linear-gradient(112deg, #42225f 0%, #603587 58%, #824a82 100%); padding: 25px 32px; color: white;
+    }
+    .hero::after { position: absolute; top: -98px; right: 12%; width: 260px; height: 260px; border: 1px solid rgba(255,255,255,.11); border-radius: 50%; content: ""; }
+    .hero::before { position: absolute; top: -55px; right: 8%; width: 200px; height: 200px; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; content: ""; }
+    .hero-copy { position: relative; z-index: 1; max-width: 530px; }
+    .hero-kicker { margin: 0 0 8px; color: #f0e5f7; font-size: 12px; font-weight: 650; letter-spacing: 1.3px; text-transform: uppercase; }
+    .hero h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(21px, 2.5vw, 29px); font-weight: 500; letter-spacing: -.4px; }
+    .hero p { margin: 8px 0 16px; color: #f1eaf5; font-size: 13px; line-height: 1.6; }
+    .hero-button { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; background: white; padding: 10px 13px; color: var(--purple-dark); cursor: pointer; font-size: 12px; font-weight: 700; }
+    .hero-button:hover { background: #f5effa; }
+    .hero-symbol { position: relative; z-index: 1; margin-right: 45px; color: rgba(255,255,255,.93); font-family: Georgia, "Times New Roman", serif; font-size: 82px; line-height: 1; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 0 13px; }
+    .section-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 600; letter-spacing: -.25px; }
+    .text-button { border: 0; background: transparent; padding: 6px 0; color: var(--purple); cursor: pointer; font-size: 12px; font-weight: 650; }
+    .text-button:hover { color: var(--purple-dark); text-decoration: underline; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .stat-card { min-height: 91px; border: 1px solid var(--line); border-radius: 12px; background: white; padding: 14px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-icon { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: var(--purple-soft); color: var(--purple); font-size: 13px; }
+    .stat-value { margin-top: 7px; font-family: Georgia, "Times New Roman", serif; font-size: 27px; line-height: 1; }
+    .stat-caption { margin-top: 5px; color: #625b6e; font-size: 11px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(230px, .82fr); gap: 15px; }
+    .panel { border: 1px solid var(--line); border-radius: 13px; background: white; padding: 17px; }
+    .panel-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .panel-title-row h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 15px; font-weight: 600; }
+    .muted-small { color: var(--muted); font-size: 11px; }
+    .opportunity-list { display: grid; }
+    .opportunity { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid #f2eff3; padding: 13px 0; }
+    .opportunity:last-child { padding-bottom: 1px; border-bottom: 0; }
+    .op-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #f8eef3; color: #ae5473; font-size: 15px; }
+    .op-icon.green { background: #edf6f1; color: var(--green); }
+    .op-icon.gold { background: #fbf5e9; color: #ae8330; }
+    .op-name { font-size: 12px; font-weight: 650; }
+    .op-meta { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .deadline { margin-left: auto; flex: 0 0 auto; border-radius: 6px; background: #fbf0d9; padding: 6px 7px; color: #76500e; font-size: 11px; }
+    .community-panel { display: flex; min-height: 100%; flex-direction: column; }
+    .community-banner { display: grid; min-height: 103px; place-items: center; overflow: hidden; margin: 14px 0; border-radius: 10px; background: radial-gradient(circle at 75% 15%, #efd8e2 0 10%, transparent 11%), radial-gradient(circle at 32% 80%, #e8ddf5 0 13%, transparent 14%), linear-gradient(130deg,#f7eef6,#faece8); color: #83559e; font-size: 38px; }
+    .community-panel > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .community-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; }
+    .avatar-stack { display: flex; align-items: center; padding-left: 2px; }
+    .avatar-stack span { display: grid; width: 25px; height: 25px; place-items: center; margin-left: -3px; border: 2px solid white; border-radius: 50%; background: #ebd5c9; color: #785544; font-size: 10px; font-weight: 700; }
+    .avatar-stack span:nth-child(2) { background: #dfd6ee; color: #654a83; }
+    .avatar-stack span:nth-child(3) { background: #f3d9df; color: #8e5263; }
+    .avatar-stack span:nth-child(4) { background: #dae9df; color: #476f56; }
+    .join-button { border: 0; border-radius: 7px; background: var(--purple-soft); padding: 8px 10px; color: var(--purple-dark); cursor: pointer; font-size: 11px; font-weight: 650; }
+    .join-button:hover { background: #e7dcf3; }
+    .module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .module-card { display: block; min-height: 114px; border: 1px solid var(--line); border-radius: 11px; background: white; padding: 14px; text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .module-card:hover { transform: translateY(-2px); border-color: #dfd1ed; box-shadow: 0 7px 17px rgba(62,41,81,.05); }
+    .module-icon { display: grid; width: 30px; height: 30px; place-items: center; margin-bottom: 11px; border-radius: 9px; background: #f3edf9; color: var(--purple); font-size: 15px; }
+    .module-card:nth-child(2) .module-icon { background: #fff0f2; color: #c15f7a; }
+    .module-card:nth-child(3) .module-icon { background: #edf6f1; color: #4a997a; }
+    .module-card:nth-child(4) .module-icon { background: #fbf5e9; color: #aa843b; }
+    .module-name { font-size: 12px; font-weight: 650; }
+    .module-detail { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .footer-note { margin: 24px 0 0; color: #625b6e; font-size: 11px; text-align: center; }
+    .page-content { animation: enter .2s ease-out; }
+    @keyframes enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .listing { display: grid; gap: 11px; }
+    .listing-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; padding: 16px; }
+    .listing-card h3 { margin: 0; font-size: 12px; }
+    .listing-card p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .listing-card .text-button { margin-left: auto; flex: 0 0 auto; }
+    .notice { margin: 14px 0; border: 1px solid #e8cbd5; border-radius: 11px; background: #fff3f6; padding: 14px; color: #553340; font-size: 12px; line-height: 1.65; }
+    .notice strong { display: block; margin-bottom: 3px; color: #472634; font-size: 13px; }
+    .empty-state { border: 1px dashed #ded6e5; border-radius: 12px; background: white; padding: 28px 18px; color: var(--muted); font-size: 11px; text-align: center; }
+    .menu-toggle { display: none; }
+    @media (min-width: 1440px) { .page { padding-top: 38px; } .hero { min-height: 200px; } }
+    @media (max-width: 1100px) { .sidebar { width: 218px; } .main { margin-left: 218px; } .topbar { padding: 0 25px; } .page { padding-right: 25px; padding-left: 25px; } .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .sidebar { width: 254px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 12px 0 30px rgba(39,26,51,.08); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .topbar { height: 62px; padding: 0 17px; }
+      .menu-toggle { display: grid; margin-right: 9px; }
+      .crumb-wrap { display: flex; align-items: center; }
+      .top-actions { gap: 7px; }
+      .search input { width: min(37vw, 180px); }
+      .page { padding: 25px 17px 40px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .hero { min-height: 175px; padding: 23px 20px; }
+      .hero-symbol { margin-right: 4px; font-size: 57px; }
+      .date-pill { font-size: 0; }
+      .date-pill span { font-size: 12px; }
+    }
+    @media (max-width: 430px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 11px; }
+      .stat-top { font-size: 11px; }
+      .module-grid { gap: 9px; }
+      .module-card { padding: 12px; }
+      .welcome { gap: 8px; }
+      .welcome .intro { max-width: 265px; }
+      .hero-symbol { display: none; }
+      .listing-card { align-items: flex-start; padding: 13px; }
+      .listing-card .text-button { font-size: 11px; }
+      .deadline { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="SafeHer home" data-page="Overview">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span><span class="brand-name">safeher</span><span class="brand-tag">Together we rise.</span></span>
+      </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav-list" id="navigation">
+        <button class="nav-item active" data-page="Overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-item" data-page="Academics"><span class="nav-icon">▤</span>Academics</button>
+        <button class="nav-item" data-page="Community"><span class="nav-icon">♧</span>Talented community</button>
+        <button class="nav-item" data-page="Opportunities"><span class="nav-icon">✧</span>Scholarships &amp; jobs</button>
+        <button class="nav-item" data-page="Innovation"><span class="nav-icon">✳</span>Innovation hub</button>
+        <button class="nav-item" data-page="Academy"><span class="nav-icon">▱</span>Empowerment academy</button>
+        <button class="nav-item" data-page="Careers"><span class="nav-icon">↗</span>Career gateway</button>
+        <button class="nav-item" data-page="Protection"><span class="nav-icon">♡</span>Safety &amp; support</button>
+      </nav>
+      <p class="nav-label">For institutions</p>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="Institutions"><span class="nav-icon">▦</span>Institutional insights</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><strong>Every woman belongs.</strong><p>A place to learn, lead, create, and find support — together.</p></div>
+        <div class="profile"><span class="avatar" aria-hidden="true">MA</span><div><div class="profile-name">Mekdes Alemu</div><div class="profile-role">Student · Addis Ababa</div></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb-wrap">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+          <div class="crumb">SafeHer <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></div>
+        </div>
+        <div class="top-actions">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search opportunities..." aria-label="Search SafeHer"></label>
+          <button class="icon-button" id="helpButton" aria-label="About this demo" title="About this demo">?</button>
+        </div>
+      </header>
+
+      <div class="page" id="page" aria-live="polite"></div>
+    </main>
+  </div>
+  <script>
+    const opportunities = [
+      { icon: "✧", tone: "", title: "Women in STEM Postgraduate Scholarship", detail: "Scholarship · Postgraduate study · Example listing", deadline: "Example deadline" },
+      { icon: "◎", tone: "green", title: "East Africa Emerging Researchers Fellowship", detail: "Fellowship · Research & leadership · Example listing", deadline: "Example deadline" },
+      { icon: "↗", tone: "gold", title: "Women Leaders Career Internship", detail: "Internship · Professional development · Example listing", deadline: "Example deadline" }
+    ];
+
+    const modules = [
+      { icon: "▤", title: "Learn together", detail: "Peer tutorials, notes & study groups", page: "Academics" },
+      { icon: "✧", title: "Find opportunities", detail: "Scholarships, fellowships & internships", page: "Opportunities" },
+      { icon: "✳", title: "Build your idea", detail: "Meet mentors & women founders", page: "Innovation" },
+      { icon: "♡", title: "Get support", detail: "Explore confidential support options", page: "Protection" }
+    ];
+
+    const pageCopy = {
+      Academics: {
+        eyebrow: "Learn without limits", intro: "Build confidence in your studies through peer-led learning, shared resources, and mentors who understand your journey.",
+        cards: [
+          ["▤", "Peer tutorials", "Find student-led sessions by subject, department, or university. Connect with a senior student mentor."],
+          ["▧", "Study resources", "Explore revision notes, exam preparation guides, and learning materials shared by the community."],
+          ["◎", "Learning communities", "Join department study circles and research groups across Ethiopian universities."],
+          ["✦", "Celebrate achievement", "Recognize academic excellence and share milestones with your learning community."]
+        ]
+      },
+      Community: {
+        eyebrow: "Your people, your potential", intro: "Connect with talented women across campuses to exchange ideas, build research partnerships, and grow as leaders.",
+        cards: [
+          ["♧", "Interest circles", "Join welcoming groups built around STEM, research, arts, policy, and shared interests."],
+          ["◎", "Research together", "Discover collaborators, share early ideas, and find student publication opportunities."],
+          ["✦", "Mentor connections", "Learn from women graduates, lecturers, and leaders who are ready to support your next step."],
+          ["↗", "Across campuses", "Meet peers beyond your university and strengthen a national network of women learners."]
+        ]
+      },
+      Opportunities: {
+        eyebrow: "Make your next move", intro: "Explore scholarships, fellowships, internships, and jobs. Always confirm eligibility and deadlines with the provider.",
+        cards: [
+          ["✧", "Scholarships & fellowships", "Discover study funding, exchange programs, and postgraduate opportunities."],
+          ["↗", "Internships & employment", "Find early-career opportunities from employers and partner organizations."],
+          ["▤", "Application skills", "Get practical help with personal statements, applications, and interview preparation."],
+          ["◎", "Eligibility & planning", "Organize opportunities by your interests, study level, location, and timeline."]
+        ]
+      },
+      Innovation: {
+        eyebrow: "Big ideas belong here", intro: "Find a supportive home for women-led ideas in technology, agriculture, engineering, science, and beyond.",
+        cards: [
+          ["✳", "Share a business idea", "Shape an early idea into a clear problem, solution, and plan."],
+          ["♧", "Meet a mentor", "Connect with women founders and mentors with relevant experience."],
+          ["✧", "Funding & competitions", "Explore innovation challenges, grants, and responsible investor connections."],
+          ["▤", "Build your business", "Learn about business planning, intellectual property, and growing a startup."]
+        ]
+      },
+      Academy: {
+        eyebrow: "Grow skills. Shape the future.", intro: "Short, practical learning experiences designed to help women lead with confidence in every field.",
+        cards: [
+          ["♧", "Leadership & public speaking", "Practice clear communication, confident presentations, and inclusive leadership."],
+          ["◎", "Financial literacy", "Strengthen budgeting, saving, and financial decision-making skills."],
+          ["✳", "Digital skills & AI", "Build useful digital fluency and learn to approach AI thoughtfully."],
+          ["↗", "Careers & negotiation", "Prepare for your next opportunity with career planning and negotiation skills."]
+        ]
+      },
+      Careers: {
+        eyebrow: "Your talent, your terms", intro: "Prepare for work and discover career pathways while staying in control of how your information is shared.",
+        cards: [
+          ["▤", "CV & portfolio", "Create a clear, compelling picture of your skills and experience."],
+          ["↗", "Verified opportunities", "Discover internships, graduate roles, and remote work from trusted partners."],
+          ["◎", "Career connections", "Build professional connections and find mentors in your areas of interest."],
+          ["♡", "Your privacy matters", "Your profile is yours. A talent profile should only be visible to employers with your explicit consent."]
+        ]
+      },
+      Institutions: {
+        eyebrow: "Insight for collective action", intro: "A future institutional workspace for universities, public partners, and development organizations.",
+        cards: [
+          ["▦", "Education outcomes", "Explore aggregated indicators for women's academic participation and achievement."],
+          ["✧", "Opportunities & employment", "Understand scholarship access, transitions to work, and regional trends."],
+          ["♡", "Support pathways", "Coordinate referral pathways with campus gender offices and trusted partner organizations."],
+          ["▤", "Responsible reporting", "Use privacy-preserving, aggregated insights — never expose individual student case details."]
+        ]
+      }
+    };
+
+    const iconFor = (icon, tone) => '<span class="op-icon ' + tone + '" aria-hidden="true">' + icon + '</span>';
+
+    function dashboard() {
+      const opportunityRows = opportunities.slice(0, 3).map((item) =>
+        '<div class="opportunity" data-searchable="' + (item.title + " " + item.detail).toLowerCase() + '">' +
+        iconFor(item.icon, item.tone) + '<div><div class="op-name">' + item.title + '</div><div class="op-meta">' + item.detail + '</div></div>' +
+        '<span class="deadline">' + item.deadline + '</span></div>'
+      ).join("");
+
+      const moduleCards = modules.map((item) =>
+        '<button class="module-card" data-go="' + item.page + '"><span class="module-icon" aria-hidden="true">' + item.icon + '</span>' +
+        '<div class="module-name">' + item.title + '</div><div class="module-detail">' + item.detail + '</div></button>'
+      ).join("");
+
+      return '<div class="page-content">' +
+        '<div class="welcome"><div><p class="eyebrow">' + new Intl.DateTimeFormat("en-ET", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()) + '</p><h1>Good morning, Mekdes <span aria-hidden="true">☀</span></h1>' +
+        '<p class="intro">Your next chapter starts here. Discover a new opportunity, learn something together, or simply find your community.</p></div>' +
+        '<div class="date-pill"><span aria-hidden="true">◷</span> Learning together</div></div>' +
+        '<section class="hero" aria-label="SafeHer community welcome"><div class="hero-copy"><p class="hero-kicker">Together we rise. Together we lead.</p>' +
+        '<h2>Your ambition has a community.</h2><p>Learn, lead, create, and find the support you deserve — all in one place.</p>' +
+        '<button class="hero-button" data-go="Community">Find your community <span aria-hidden="true">→</span></button></div><div class="hero-symbol" aria-hidden="true">✿</div></section>' +
+        '<div class="section-heading"><h2>Your journey at a glance</h2><button class="text-button" data-go="Academics">View learning space →</button></div>' +
+        '<section class="stats" aria-label="Your activity summary">' +
+        '<article class="stat-card"><div class="stat-top"><span>Learning hours</span><span class="stat-icon">◷</span></div><div class="stat-value">12.5</div><div class="stat-caption">This month · demo data</div></article>' +
+        '<article class="stat-card"><div class="stat-top"><span>Study groups</span><span class="stat-icon">♧</span></div><div class="stat-value">3</div><div class="stat-caption">Communities you joined</div></article>' +
+        '<article class="stat-card"><div class="stat-top"><span>Saved opportunities</span><span class="stat-icon">✧</span></div><div class="stat-value">6</div><div class="stat-caption">2 closing this month</div></article>' +
+        '<article class="stat-card"><div class="stat-top"><span>Academy progress</span><span class="stat-icon">↗</span></div><div class="stat-value">68%</div><div class="stat-caption">Leadership pathway</div></article></section>' +
+        '<div class="section-heading"><h2>For your next step</h2><button class="text-button" data-go="Opportunities">Explore all opportunities →</button></div>' +
+        '<section class="content-grid"><article class="panel"><div class="panel-title-row"><h3>Opportunities to explore</h3><span class="muted-small">Example listings</span></div>' +
+        '<div class="opportunity-list">' + opportunityRows + '</div></article>' +
+        '<article class="panel community-panel"><div class="panel-title-row"><h3>Women in STEM Ethiopia</h3><span class="muted-small">Community</span></div>' +
+        '<div class="community-banner" aria-hidden="true">✿ &nbsp; ◇ &nbsp; ✦</div><p>A welcoming circle for women exploring science, technology, and the ideas that can change our world.</p>' +
+        '<div class="community-bottom"><div class="avatar-stack" aria-label="Community members"><span>AA</span><span>HL</span><span>SM</span><span>+</span></div>' +
+        '<button class="join-button" data-go="Community">Explore community</button></div></article></section>' +
+        '<div class="section-heading"><h2>A space for every ambition</h2><button class="text-button" data-go="Academy">Explore SafeHer →</button></div>' +
+        '<section class="module-grid" aria-label="SafeHer modules">' + moduleCards + '</section>' +
+        '<p class="footer-note">Together We Rise. Together We Lead. Together We Are Safe. &nbsp;·&nbsp; SafeHer preview — sample content only</p></div>';
+    }
+
+    function modulePage(name) {
+      if (name === "Protection") {
+        return '<div class="page-content"><p class="eyebrow">You deserve to feel safe</p><h1>Safety &amp; support</h1>' +
+          '<p class="intro">Learn about possible support pathways. Reaching out is your choice, and you can seek help without sharing anything here.</p>' +
+          '<div class="notice"><strong>Important: this is a prototype, not a reporting service.</strong>Nothing entered or selected on this demo is sent, stored, or seen by a support team. Do not share names, contact details, or sensitive case information here. If you are in immediate danger, contact local emergency services or someone you trust.</div>' +
+          '<div class="section-heading"><h2>Support can take many forms</h2></div><section class="listing">' +
+          '<article class="listing-card">' + iconFor("♡", "") + '<div><h3>Campus gender affairs office</h3><p>Your university may have a gender affairs directorate or student support office that can explain available options and referrals.</p></div></article>' +
+          '<article class="listing-card">' + iconFor("◎", "green") + '<div><h3>Counselling &amp; wellbeing</h3><p>A qualified counsellor can offer a confidential space to discuss what you need. Ask a trusted campus office about local services.</p></div></article>' +
+          '<article class="listing-card">' + iconFor("▤", "gold") + '<div><h3>Legal information &amp; advocacy</h3><p>If you would like to understand your options, seek guidance from a qualified local legal aid provider or a trusted support organization.</p></div></article>' +
+          '<article class="listing-card">' + iconFor("♧", "") + '<div><h3>Choose what feels right for you</h3><p>You can ask questions about confidentiality and next steps before deciding whether to share more. Support should be respectful of your choices.</p></div></article>' +
+          '</section><p class="footer-note">This demo does not assess risk, investigate reports, determine guilt, or provide legal or clinical advice.</p></div>';
+      }
+
+      if (name === "Opportunities") {
+        const rows = opportunities.map((item) =>
+          '<article class="listing-card opportunity" data-searchable="' + (item.title + " " + item.detail).toLowerCase() + '">' +
+          iconFor(item.icon, item.tone) + '<div><h3>' + item.title + '</h3><p>' + item.detail + ' · ' + item.deadline + '</p></div></article>'
+        ).join("");
+        return '<div class="page-content"><p class="eyebrow">Make your next move</p><h1>Scholarships &amp; opportunities</h1>' +
+          '<p class="intro">Explore example scholarships, fellowships, and internships. Listings here are illustrative only—not verified or accepting applications.</p>' +
+          '<div class="notice"><strong>Example content only</strong>These sample listings are not live opportunities. Always verify eligibility, deadlines, and application details directly with a provider.</div>' +
+          '<div class="section-heading"><h2>Explore opportunities</h2><span class="muted-small">Sample listings</span></div>' +
+          '<section class="listing" id="opportunityResults">' + rows + '</section><p class="empty-state" id="searchEmpty" hidden>No example opportunities match that search. Try another keyword.</p>' +
+          '<p class="footer-note">SafeHer preview — sample content only</p></div>';
+      }
+
+      const content = pageCopy[name];
+      if (!content) return dashboard();
+      const cards = content.cards.map((card) =>
+        '<article class="listing-card"><span class="module-icon" aria-hidden="true">' + card[0] + '</span><div><h3>' + card[1] + '</h3><p>' + card[2] + '</p></div><button class="text-button" data-go="Opportunities" aria-label="Explore ' + card[1] + '">Explore →</button></article>'
+      ).join("");
+      return '<div class="page-content"><p class="eyebrow">' + content.eyebrow + '</p><h1>' + name + '</h1><p class="intro">' + content.intro + '</p>' +
+        '<div class="section-heading"><h2>Explore this space</h2></div><section class="listing">' + cards + '</section>' +
+        '<p class="footer-note">SafeHer preview — sample content only</p></div>';
+    }
+
+    const page = document.getElementById("page");
+    const breadcrumb = document.getElementById("breadcrumb");
+    const sidebar = document.getElementById("sidebar");
+    const searchInput = document.getElementById("searchInput");
+
+    function navigate(name) {
+      const validPages = ["Overview", ...Object.keys(pageCopy), "Protection"];
+      const destination = validPages.includes(name) ? name : "Overview";
+      breadcrumb.textContent = destination === "Overview" ? "Overview" : destination;
+      page.innerHTML = destination === "Overview" ? dashboard() : modulePage(destination);
+      document.querySelectorAll(".nav-item[data-page]").forEach((item) => {
+        const active = item.dataset.page === destination;
+        item.classList.toggle("active", active);
+        if (active) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+      sidebar.classList.remove("open");
+      document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+      page.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    document.addEventListener("click", (event) => {
+      const nav = event.target.closest("[data-page]");
+      if (nav) {
+        event.preventDefault();
+        navigate(nav.dataset.page);
+        return;
+      }
+      const link = event.target.closest("[data-go]");
+      if (link) {
+        navigate(link.dataset.go);
+        return;
+      }
+      if (event.target.id === "menuToggle") {
+        const isOpen = sidebar.classList.toggle("open");
+        event.target.setAttribute("aria-expanded", String(isOpen));
+      }
+    });
+
+    function searchOpportunities() {
+      const query = searchInput.value.trim().toLowerCase();
+      navigate("Opportunities");
+      const rows = Array.from(document.querySelectorAll("#opportunityResults .opportunity"));
+      let matches = 0;
+      rows.forEach((row) => {
+        const visible = !query || row.dataset.searchable.includes(query);
+        row.hidden = !visible;
+        if (visible) matches += 1;
+      });
+      document.getElementById("searchEmpty").hidden = matches > 0;
+    }
+
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && searchInput.value.trim()) searchOpportunities();
+    });
+
+    document.getElementById("helpButton").addEventListener("click", () => {
+      window.alert("SafeHer is a visual prototype. Dashboard numbers and opportunity listings are examples, not live or verified data. Safety & support does not collect or route reports.");
+    });
+
+    navigate("Overview");
+  </script>
+</body>
+</html>
